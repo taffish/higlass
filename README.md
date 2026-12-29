@@ -1,60 +1,45 @@
-# taf-higlass
+# HiGlass
 
-`higlass` packages [HiGlass](https://higlass.io/) as a local browser service for
-TAFFISH.
+HiGlass displays prepared genomic tracks and contact matrices in a local browser viewer.
 
-Package identity:
+> If you use TAFFISH in your research, please [cite the TAFFISH paper](https://doi.org/10.1093/bioinformatics/btag825).
 
-- name: `higlass`
-- command: `taf-higlass`
-- kind: `tool`
-- version: `2.3.5-r2`
-- image: `ghcr.io/taffish/higlass:2.3.5-r2`
-- license: Apache-2.0 for TAFFISH packaging; MIT for upstream HiGlass
-- upstream: [higlass/higlass v2.3.5](https://github.com/higlass/higlass/tree/v2.3.5)
+**TAFFISH Tool** · `higlass` · `2.3.5-r2` · [Upstream](https://higlass.io/) · [TAFFISH Hub](https://taffish.github.io/en/apps/higlass/2.3.5-r2/)
 
-## What This App Packages
-
-The image builds the official HiGlass frontend tag `v2.3.5` and serves it with
-the pinned HiGlass server stack. It does not use the historical Docker Hub
-`higlass/higlass-docker` image as a base or mix a legacy `higlass-app` bundle
-with a newer library.
-
-Packaged identities:
-
-- HiGlass frontend: `v2.3.5`, commit `b35461175d6593aaa94147ec4885200c7f1f5e5a`
-- HiGlass server: `1.14.8`, commit `cbfe79fe3ae0e844b4c0c78142a83733c8cc66a2`
-- HiGlass Docker scaffold source: `v0.10.5`, commit `486514cc69c2a267c4210976daf6558b3e0653cc`
-- clodius `0.19.0`, pandas `1.5.3`, numba `0.56.4`, llvmlite `0.39.1`
-- frontend build: the small TAFFISH Vite viewer in this repository
-
-Release `r2` is a same-upstream backend repair. It removes runtime writes to
-the image-root `/data`, `/var/log`, `/var/run`, and nginx temporary paths,
-adds explicit persistent-state binding, and supervises nginx and uWSGI as
-critical child process groups with bounded signal cleanup.
-
-## Scope
-
-This app supports:
-
-- a local HiGlass web UI and REST API;
-- ingestion and listing through the packaged Django management CLI;
-- persistent database, media, cache, and logs in an explicit host directory;
-- ephemeral exploration without a persistent bind.
-
-It does not provide TLS, authentication policy, a public deployment, a hosted
-data catalog, or production-scale data preparation.
+**[Installation](#installation) · [Quick Start](#quick-start) · [Usage](#usage) · [Web Interface](#web-interface) · [Inputs and Outputs](#inputs-and-outputs) · [Technical Details](#technical-details) · [Citation](#license-and-citation)**
 
 ## Installation
 
-After publication to the TAFFISH Hub:
+New to TAFFISH? [Install TAFFISH](https://github.com/taffish/taffish-docs/blob/main/en/quick-start.en.md#install-taffish) and prepare a supported container backend first.
+
+Container platforms: `linux/amd64`.
 
 ```sh
 taf update
 taf install higlass 2.3.5-r2
 ```
 
-## Common Use
+## Quick Start
+
+Use Docker on a trusted host with port `8888` free. Choose a writable location for `higlass-data/` with no spaces, commas, colons or glob characters in the full path.
+
+```sh
+mkdir -p "$PWD/higlass-data"
+(
+  export TAFFISH_HIGLASS_DATA_PATH="$PWD/higlass-data"
+  export TAFFISH_CONTAINER_BACKEND=docker
+  export TAFFISH_DOCKER_RUN_ARGS="-p=127.0.0.1:8888:8000"
+  taf-higlass-v2.3.5-r2 --host-port 8888
+)
+```
+
+After `HiGlass is ready.`, open [the viewer](http://127.0.0.1:8888/app). A toolbar and `no chromosome track present` are normal before you add tracks.
+
+## Usage
+
+Use `higlass-manage ingest_tileset` to register prepared data and `higlass-manage list_tilesets` to inspect the catalog.
+
+### Common Use
 
 Show wrapper and packaged helper help:
 
@@ -85,7 +70,7 @@ For a remote server, leave the container port on loopback and tunnel it:
 ssh -L 8888:127.0.0.1:8888 user@server
 ```
 
-## Backend Usage and Capability Matrix
+### Backend Usage and Capability Matrix
 
 All three backends were validated on native `linux/amd64`. Port publication is
 a host/run policy rather than an app-intrinsic container requirement, so the
@@ -103,7 +88,40 @@ The app encodes the container user, internal service port/bind address, Docker
 `src/main.taf`. Podman does not require a host `catatonit`; the helper directly
 supervises its children. Users do not need to repeat those intrinsic arguments.
 
-## Inputs and Persistent State
+### TAFFISH help
+
+```sh
+taf-higlass-v2.3.5-r2 --help
+```
+
+See [this release on TAFFISH Hub](https://taffish.github.io/en/apps/higlass/2.3.5-r2/) for the original help and, where available, structured guides, parameters and command previews.
+
+## Web Interface
+
+Keep the terminal open while using the viewer. Press Ctrl-C to stop it. The catalog and media remain in `higlass-data/`.
+
+### Browser Routes and Outputs
+
+Useful routes:
+
+```text
+/app                  default local view configuration
+/app?empty=1          empty editable viewer
+/app?d=UID            stored view configuration
+/app?viewconf=UID     same as d=UID
+/app?config=URL       explicit external view-config URL
+/app?config=URL&localOnly=1
+                      rewrite that config's source servers to /api/v1
+```
+
+The browser can export the active view as SVG, PNG, JSON, or a link. Explicit
+`config=URL` may access a remote server; startup, migrations, and declared
+smoke remain offline. Use `localOnly=1` when external track-source rewriting
+is required.
+
+## Inputs and Outputs
+
+### Inputs and Persistent State
 
 HiGlass consumes prepared tiled genomic data. Common inputs include cooler or
 multires cooler matrices, bigWig, bigBed, and other formats supported by the
@@ -152,26 +170,80 @@ State-changing management commands fail with status 64 unless `/data` is a
 real writable mount. Read-only `help`, `version`, and `check` remain usable
 without it.
 
-## Browser Routes and Outputs
+## Technical Details
 
-Useful routes:
+Release: [v2.3.5-r2](https://github.com/taffish/higlass/tree/v2.3.5-r2) · [Package manifest](https://github.com/taffish/higlass/blob/6a31615495247ca269c55bd4ba037500a56d8c07/taffish.toml) · Image: `ghcr.io/taffish/higlass:2.3.5-r2`
 
-```text
-/app                  default local view configuration
-/app?empty=1          empty editable viewer
-/app?d=UID            stored view configuration
-/app?viewconf=UID     same as d=UID
-/app?config=URL       explicit external view-config URL
-/app?config=URL&localOnly=1
-                      rewrite that config's source servers to /api/v1
+<details>
+<summary>Package overview</summary>
+
+`higlass` packages [HiGlass](https://higlass.io/) as a local browser service for
+TAFFISH.
+
+Package identity:
+
+- name: `higlass`
+- command: `taf-higlass`
+- kind: `tool`
+- version: `2.3.5-r2`
+- image: `ghcr.io/taffish/higlass:2.3.5-r2`
+- license: Apache-2.0 for TAFFISH packaging; MIT for upstream HiGlass
+- upstream: [higlass/higlass v2.3.5](https://github.com/higlass/higlass/tree/v2.3.5)
+
+</details>
+
+<details>
+<summary>What This App Packages</summary>
+
+The image builds the official HiGlass frontend tag `v2.3.5` and serves it with
+the pinned HiGlass server stack. It does not use the historical Docker Hub
+`higlass/higlass-docker` image as a base or mix a legacy `higlass-app` bundle
+with a newer library.
+
+Packaged identities:
+
+- HiGlass frontend: `v2.3.5`, commit `b35461175d6593aaa94147ec4885200c7f1f5e5a`
+- HiGlass server: `1.14.8`, commit `cbfe79fe3ae0e844b4c0c78142a83733c8cc66a2`
+- HiGlass Docker scaffold source: `v0.10.5`, commit `486514cc69c2a267c4210976daf6558b3e0653cc`
+- clodius `0.19.0`, pandas `1.5.3`, numba `0.56.4`, llvmlite `0.39.1`
+- frontend build: the small TAFFISH Vite viewer in this repository
+
+Release `r2` is a same-upstream backend repair. It removes runtime writes to
+the image-root `/data`, `/var/log`, `/var/run`, and nginx temporary paths,
+adds explicit persistent-state binding, and supervises nginx and uWSGI as
+critical child process groups with bounded signal cleanup.
+
+</details>
+
+<details>
+<summary>Scope</summary>
+
+This app supports:
+
+- a local HiGlass web UI and REST API;
+- ingestion and listing through the packaged Django management CLI;
+- persistent database, media, cache, and logs in an explicit host directory;
+- ephemeral exploration without a persistent bind.
+
+It does not provide TLS, authentication policy, a public deployment, a hosted
+data catalog, or production-scale data preparation.
+
+</details>
+
+<details>
+<summary>Installation notes and alternatives</summary>
+
+Install this release from TAFFISH Hub:
+
+```sh
+taf update
+taf install higlass 2.3.5-r2
 ```
 
-The browser can export the active view as SVG, PNG, JSON, or a link. Explicit
-`config=URL` may access a remote server; startup, migrations, and declared
-smoke remain offline. Use `localOnly=1` when external track-source rewriting
-is required.
+</details>
 
-## Runtime Write Map and Lifecycle
+<details>
+<summary>Runtime Write Map and Lifecycle</summary>
 
 With no `/data` bind, all database, media, cache, logs, pid files, sockets, and
 nginx temporary paths live under a unique `/tmp/taf-higlass-runtime.*` tree and
@@ -187,7 +259,10 @@ status. Each setup/service child owns an isolated process group, so orphaned
 workers can be terminated even after their master exits. SIGINT exits 130;
 SIGTERM exits 143; both use bounded group cleanup.
 
-## Container and Image Size
+</details>
+
+<details>
+<summary>Container and Image Size</summary>
 
 The Dockerfile uses the repository root as the build context and a three-stage
 build: Node frontend builder, Python/native-extension builder, and runtime-only
@@ -199,7 +274,10 @@ for `r1` (about 24.1% smaller). Its same-content Apptainer SIF is 333,193,216
 bytes. Python runtime packages remain the dominant layer because HiGlass data
 formats require scientific Python and native readers.
 
-## Testing
+</details>
+
+<details>
+<summary>Testing</summary>
 
 Each declared command was run separately in a fresh offline container with a
 read-only image root and only isolated temporary work space writable:
@@ -219,7 +297,10 @@ menu, and opened the Add Track position chooser.
 No backend exception is used. These checks validate packaging and a minimal
 functional path, not scientific interpretation of a production Hi-C dataset.
 
-## Security and Boundaries
+</details>
+
+<details>
+<summary>Security and Boundaries</summary>
 
 HiGlass serves plain HTTP without an app-provided authentication or TLS layer.
 Keep examples bound to `127.0.0.1`; use an SSH tunnel for remote personal use.
@@ -230,7 +311,13 @@ The packaged default view includes the upstream `higlass.io` source in its
 configuration, but local startup does not require it. User-supplied view configs
 and track sources can intentionally use the network.
 
+</details>
+
 ## License and Citation
+
+TAFFISH packaging: `Apache-2.0`.
+
+Upstream license information: MIT.
 
 TAFFISH packaging files use Apache-2.0. HiGlass uses MIT. User datasets and
 bundled third-party Python/JavaScript components retain their own terms.
@@ -243,3 +330,7 @@ PMID 30143029.
 Upstream manuals: [documentation](https://docs.higlass.io/),
 [data preparation](https://docs.higlass.io/data_preparation.html), and
 [server ingestion](https://docs.higlass.io/higlass_server.html).
+
+### Citing TAFFISH
+
+Han K et al. [TAFFISH: shell-native command-level reproducibility for bioinformatics](https://doi.org/10.1093/bioinformatics/btag825). *Bioinformatics*. 2026;42(12):btag825.
