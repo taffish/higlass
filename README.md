@@ -8,6 +8,10 @@ HiGlass displays prepared genomic tracks and contact matrices in a local browser
 
 **[Installation](#installation) · [Quick Start](#quick-start) · [Usage](#usage) · [Web Interface](#web-interface) · [Inputs and Outputs](#inputs-and-outputs) · [Technical Details](#technical-details) · [Citation](#license-and-citation)**
 
+## What's Included
+
+The `higlass` command starts **HiGlass viewer 2.3.5** and **HiGlass server 1.14.8** on Linux amd64. Choose `higlass-manage` directly after the launcher to manage the catalog. The viewer needs a reachable port and writable storage for persistent data.
+
 ## Installation
 
 New to TAFFISH? [Install TAFFISH](https://github.com/taffish/taffish-docs/blob/main/en/quick-start.en.md#install-taffish) and prepare a supported container backend first.
