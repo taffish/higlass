@@ -8,7 +8,7 @@ HiGlass is developed by the [HiGlass project](https://higlass.io/). [TAFFISH](ht
 
 **TAFFISH Tool** · `higlass` · `2.3.5-r2`
 
-📖 **Documentation** — Find installation instructions and package help on [TAFFISH Hub](https://taffish.github.io/en/apps/higlass/2.3.5-r2/).\
+📖 **Usage guide** — See how to install and use this version on [TAFFISH Hub](https://taffish.github.io/en/apps/higlass/2.3.5-r2/).\
 📦 **Container images** — Available on [Docker Hub](https://hub.docker.com/r/taffish/higlass) and [GHCR](https://github.com/taffish/higlass/pkgs/container/higlass).
 
 **[Installation](#installation) · [Quick Start](#quick-start) · [Usage](#usage) · [Web Interface](#web-interface) · [Inputs and Outputs](#inputs-and-outputs) · [Technical Details](#technical-details) · [Citation](#license-and-citation)**
