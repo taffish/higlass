@@ -2,9 +2,14 @@
 
 HiGlass displays prepared genomic tracks and contact matrices in a local browser viewer.
 
-> If you use TAFFISH in your research, please [cite the TAFFISH paper](https://doi.org/10.1093/bioinformatics/btag825).
+HiGlass is developed by the [HiGlass project](https://higlass.io/). [TAFFISH](https://taffish.com) maintains this package and its container images.
 
-**TAFFISH Tool** · `higlass` · `2.3.5-r2` · [Upstream](https://higlass.io/) · [TAFFISH Hub](https://taffish.github.io/en/apps/higlass/2.3.5-r2/)
+> If you find TAFFISH useful in your research, please [cite our paper](https://doi.org/10.1093/bioinformatics/btag825).
+
+**TAFFISH Tool** · `higlass` · `2.3.5-r2`
+
+📖 **Documentation** — Find installation instructions and package help on [TAFFISH Hub](https://taffish.github.io/en/apps/higlass/2.3.5-r2/).\
+📦 **Container images** — Available on [Docker Hub](https://hub.docker.com/r/taffish/higlass) and [GHCR](https://github.com/taffish/higlass/pkgs/container/higlass).
 
 **[Installation](#installation) · [Quick Start](#quick-start) · [Usage](#usage) · [Web Interface](#web-interface) · [Inputs and Outputs](#inputs-and-outputs) · [Technical Details](#technical-details) · [Citation](#license-and-citation)**
 
